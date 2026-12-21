@@ -16,6 +16,8 @@ limitations under the License.
 
 # Muse Gadgets
 
+For Pocket APA on the ESP-Mosaico V1.2, see the [macOS build, installation and recovery guide](docs/pocket-apa/README.md).
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/images/muse-gadgets-dark.png">
