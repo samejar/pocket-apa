@@ -1,0 +1,12 @@
+[package]
+name = "pocket-apa"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["rlib", "staticlib"]
+
+[profile.release]
+opt-level = "s"
+panic = "abort"

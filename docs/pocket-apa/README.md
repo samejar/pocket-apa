@@ -2,6 +2,8 @@
 
 Pocket APA starts from Meta’s ESP-Mosaico firmware. The baseline uses the `mosaico` board profile, which supports the square AMOLED, touch, AI push-to-talk button, audio, battery gauge and Wi-Fi. Muse’s board driver selects the hardware pin mapping from eFuse. Espressif’s BSP supplies the reference pin assignments and panel setup. The build links Meta’s driver, Espressif’s ESP-Iris component and the app-side Vibe recovery components.
 
+The Pocket APA product adds a Rust core and a local Mosaico simulator workflow. [Run the mock conversation or build the firmware candidate](../../pocket-apa/README.md)
+
 ## Build on macOS
 
 Use an Apple Silicon Mac, the Xcode command-line tools, Homebrew Python 3.12 and Git 2.49 or later. The first run downloads the SDK, compiler, registry components and packaging dependencies. From a fresh shell in the fork checkout, run the following commands. The build guide and script live on the `phase-0-mosaico-baseline` branch.
@@ -72,7 +74,7 @@ Get the owner’s approval for the identified device and image before installati
 1. From power-off, hold **AI** while powering on. Release it once Vibe Mode appears.
 2. Run `python mosaico.py iris list --project projects/muse_gadget`, then `python mosaico.py iris device-status --project projects/muse_gadget --device-id DEVICE_ID --inventory --json`. Substitute the live device ID. This baseline requires `esp-mosaico/v2`, recovery ABI 2 and layout `mosaico-retained-test-2m-v2`. Hardware revision V1.2 alone does not establish compatibility. An older 0.1 base uses the `v26.0.2` workspace and a separately built v1 bundle.
 3. After approval, run `python mosaico.py iris system-update --project projects/muse_gadget --device-id DEVICE_ID --bundle /absolute/path/to/muse-gadget-system-update.irisfw`. Keep the cable connected through the Gateway’s post-reboot health check. Use the `.irisfw` with Vibe Mode. Raw `idf.py flash` and esptool writes can overwrite the retained maintenance firmware.
-4. Read device status again and check the running project, version, boot identity and health. Test screen, touch, buttons, microphone and speaker. Muse pairing requires the owner’s SDK token, acceptance of Meta’s SDK terms and initial setup in the Muse app. The build script deliberately sets an empty SDK token. Use Meta’s supported provisioning flow with the owner when testing a fresh device. Keep credentials outside Git. After provisioning, disconnect the phone, power-cycle and test push-to-talk and a spoken reply over Wi-Fi. Record that result separately from a successful build.
+4. Read device status again and check the running project, version, boot identity and health. Test screen, touch, buttons, microphone and speaker. Muse pairing requires the owner’s SDK token, acceptance of Meta’s SDK terms and initial setup in the Muse app. The build script deliberately sets an empty SDK token. Use Meta’s supported provisioning flow with the owner when testing a fresh device. Keep credentials outside Git. After provisioning, disconnect the phone, power-cycle and test push-to-talk and a captioned reply over Wi-Fi. Test the speaker with a native sound. Spoken replies require a registered TTS provider. Record the on-board results separately from a successful build. [Muse TTS interface](../../esp32/components/muse/muse_tts.h)
 
 ## Rollback and recovery
 

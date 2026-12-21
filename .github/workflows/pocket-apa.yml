@@ -1,0 +1,41 @@
+name: Pocket APA host and Mosaico UI
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "pocket-apa/**"
+      - "tools/pocket-apa/**"
+      - "esp32/simulator/**"
+      - "esp32/components/muse/**"
+      - ".github/workflows/pocket-apa.yml"
+  push:
+    branches: [main, phase-1-offline-core]
+    paths:
+      - "pocket-apa/**"
+      - "tools/pocket-apa/**"
+      - ".github/workflows/pocket-apa.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Install host dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libsdl2-dev libcjson-dev ninja-build
+          rustup toolchain install 1.100.1 --profile minimal --target riscv32imafc-unknown-none-elf
+      - name: Test the Rust core and the Muse adapter
+        run: tools/pocket-apa/test-host.sh
+      - name: Compile the bare-metal Rust library
+        working-directory: pocket-apa
+        run: cargo build --lib --release --locked --offline --target riscv32imafc-unknown-none-elf
+      - name: Render and check the Mosaico mock conversation
+        env:
+          CMAKE_GENERATOR: Ninja
+        run: tools/pocket-apa/simulate.sh
