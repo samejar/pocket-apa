@@ -19,6 +19,12 @@ cc -std=c11 -Wall -Wextra -Werror -I"$component/include" -I"$root/esp32/componen
 "$CARGO_TARGET_DIR/native-status"
 echo "Native Muse status adapter and Rust C ABI passed."
 
+cc -std=c11 -Wall -Wextra -Werror -I"$root/esp32/tests/link_fakes" \
+    -I"$root/esp32/simulator/compat" -I"$root/esp32/components/muse" \
+    tests/avatar_default.c firmware/avatar_default.c -o "$CARGO_TARGET_DIR/avatar-default"
+"$CARGO_TARGET_DIR/avatar-default"
+echo "My Muse first-boot selection and saved preferences passed."
+
 # cJSON comes from the Phase 0 component set or a system development package.
 cjson="${CJSON_SOURCE_DIR:-$root/pocket-apa/firmware/managed_components/espressif__cjson/cJSON}"
 if [[ ! -f "$cjson/cJSON.c" && -z "${CJSON_SOURCE_DIR:-}" ]]; then

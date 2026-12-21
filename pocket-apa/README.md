@@ -33,17 +33,23 @@ rustup toolchain install 1.100.1 --profile minimal --target riscv32imafc-unknown
 tools/pocket-apa/build-candidate.sh
 ```
 
-The script builds the enclosing ESP-IDF project, checks the configuration, partition table and linked Rust/UI symbols, then packages and inspects `build/phase1/firmware/pocket-apa-system-update.irisfw`. The product exposes the read-only `pocket.provider_status` command through the existing Muse control session. It reports the provider, connection state, voice input and reply capabilities. Regular on-device push-to-talk still runs through Muse’s voice task. The Rust session and mock provider can exercise provider selection, cancellation, reconnection and interruption on the host. Mock provider selection is a desktop feature.
+The script builds the enclosing ESP-IDF project with the SDK’s avatar-sync overlay, checks the configuration, partition table and linked product symbols, then packages and inspects `build/phase1/firmware-my-muse/pocket-apa-system-update.irisfw`. The product exposes the read-only `pocket.provider_status` command through the existing Muse control session. It reports the provider, connection state, voice input and reply capabilities. Regular on-device push-to-talk still runs through Muse’s voice task. The Rust session and mock provider can exercise provider selection, cancellation, reconnection and interruption on the host. Mock provider selection is a desktop feature.
+
+## Your paired Muse character
+
+Pair with the Muse app and connect the board to Wi-Fi. On the first boot without a saved avatar preference, Pocket APA selects **My Muse**. The built-in character appears until the paired Muse’s current still image arrives. The SDK fetches the image when the device is awake and the paired session is ready. The paired credential needs `gadget.identity.read`.
+
+Open **Settings → Avatar** to see sync status, use **Refresh now**, or switch the source to **Built-in**. A saved source choice takes priority on later boots. The Vibe Mode 0.2 layout keeps the image in RAM, so after a reboot the board needs Wi-Fi to fetch it again. **Up to date (not saved)** is expected for this layout. The desktop mock continues to use the bundled character. [SDK avatar behavior](../esp32/docs/avatar-sources.md)
 
 ## Measured firmware footprint
 
-| Measure | Verified Muse baseline | Pocket APA Wi-Fi candidate | Change |
+| Measure | Verified Muse baseline | Pocket APA with My Muse | Change |
 |---|---:|---:|---:|
-| Application image | 3,109,024 B | 3,119,328 B | +10,304 B |
-| Internal DIRAM in linker map | 231,936 B | 231,960 B | +24 B |
-| External RAM in linker map | 2,985,804 B | 2,996,108 B | +10,304 B |
+| Application image | 3,109,024 B | 3,291,024 B | +182,000 B |
+| Internal DIRAM in linker map | 231,936 B | 233,896 B | +1,960 B |
+| External RAM in linker map | 2,985,804 B | 3,167,572 B | +181,768 B |
 
-The candidate fits the 6,291,456-byte application slot. These figures cover the linked product, including the UI and provider query. The runtime cost of LVGL objects and voice buffers needs an on-board measurement.
+The candidate fits the 6,291,456-byte application slot. These figures cover the linked product, including avatar sync and its decoder. Peak memory use while fetching a personal image and starting a voice turn needs an on-board measurement.
 
 ## Board acceptance
 
