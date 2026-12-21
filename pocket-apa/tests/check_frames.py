@@ -19,8 +19,10 @@ def color_at(image, x, y):
 
 
 def strip(image):
-    # A clear point inside the action label, converted by the native RGB565 display.
-    return color_at(image, 190, 440) == (16, 24, 33)
+    # Compare the footer's 0x111b20 fill at the display's native precision.
+    # SDL expands RGB565 to RGB24 when it writes the host screenshot.
+    red, green, blue = color_at(image, 190, 440)
+    return (red >> 3, green >> 2, blue >> 3) == (2, 6, 4)
 
 
 def main():
@@ -47,7 +49,8 @@ def main():
         for path in sorted(scenes.glob("[0-9][0-9]-*.txt")):
             image = pixels(path.with_suffix(".ppm"))
             original = render(path.read_text(), stock=True)
-            assert strip(image) and not strip(original), path.name
+            assert strip(image) and not strip(original), (
+                path.name, color_at(image, 190, 440), color_at(original, 190, 440))
             # The stock footer contains page dots and the live lower edge can
             # contain progress or transcript pixels. Every one must survive.
             for y in range(432, 480):
