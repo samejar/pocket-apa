@@ -32,6 +32,13 @@ jobs:
           rustup toolchain install 1.100.1 --profile minimal --target riscv32imafc-unknown-none-elf
       - name: Test the Rust core and the Muse adapter
         run: tools/pocket-apa/test-host.sh
+      - name: Exercise native Muse call audio and hang-up
+        run: >
+          python3 esp32/tests/test_muse_voice_call.py
+          VoiceCallCore.test_downlink_audio_and_events
+          VoiceCallSession.test_hands_free_playback_is_ordered_and_cushioned
+          VoiceCallSession.test_nothing_plays_or_uploads_before_exact_readiness
+          VoiceCallSession.test_hang_up_drops_a_partial_append
       - name: Compile the bare-metal Rust library
         working-directory: pocket-apa
         run: cargo build --lib --release --locked --offline --target riscv32imafc-unknown-none-elf

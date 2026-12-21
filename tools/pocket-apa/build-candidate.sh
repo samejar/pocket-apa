@@ -4,7 +4,7 @@ set -eo pipefail
 umask 077
 root=$(cd "$(dirname "$0")/../.." && pwd)
 phase="$root/build/phase0"
-out="$root/build/phase1/firmware-my-muse"
+out="$root/build/phase1/firmware-muse-voice"
 project="$root/pocket-apa/firmware"
 export IDF_TOOLS_PATH="$phase/espressif"
 export PATH="$IDF_TOOLS_PATH/tools/cmake/4.0.3/CMake.app/Contents/bin:$IDF_TOOLS_PATH/tools/ninja/1.12.1:$(brew --prefix python@3.12)/libexec/bin:$PATH"
@@ -26,9 +26,9 @@ utils="$phase/vibe/submodule/esp-mosaico-utils"
 export CARGO_HOME="${CARGO_HOME:-$root/build/phase1/cargo-home}"
 sdk="$root/esp32"
 defaults="$sdk/sdkconfig.defaults;$sdk/devices/sdkconfig.muse;$sdk/devices/sdkconfig.muse-esp-mosaico;$sdk/devices/sdkconfig.muse-esp-mosaico-iris;$sdk/devices/sdkconfig.muse-esp-mosaico-vibe2"
-defaults="$defaults;$sdk/devices/sdkconfig.muse-avatar-sync"
+defaults="$defaults;$sdk/devices/sdkconfig.muse-avatar-sync;$project/sdkconfig.spoken-calls"
 idf.py --preview -C "$project" -B "$out" -DIDF_TARGET=esp32s31 -DMOSAICO_UTILS="$utils" \
-    -DSDKCONFIG="$out/sdkconfig" -DSDKCONFIG_DEFAULTS="$defaults" build
+    -DSDKCONFIG="$out/sdkconfig" -DSDKCONFIG_DEFAULTS="$defaults" reconfigure build
 # Only the retained v2 layout verified in Phase 0 is supported by this product.
 baseline="$phase/muse/esp32/build-muse-esp-mosaico-vibe2"
 cmp "$baseline/partition_table/partition-table.bin" "$out/partition_table/partition-table.bin"
@@ -41,15 +41,22 @@ with open(sys.argv[1]) as first, open(sys.argv[2]) as second:
 expected = {
     **baseline, "MUSE_AVATAR_SYNC": True, "MUSE_AVATAR_DEPS": "y",
     "MUSE_AVATAR_ANIMATIONS": False, "MUSE_AVATAR_WHITE_MATTE": False, "MUSE_PIXEL_AVATAR": False,
+    "MUSE_REALTIME_VOICE": True, "MUSE_STATIC_BUFFERS_IN_PSRAM": True,
+    "MUSE_REALTIME_VOICE_APP_ID": "hatch-web", "MUSE_REALTIME_VOICE_IDLE_S": 45,
+    "MUSE_REALTIME_VOICE_MAX_S": 900, "MUSE_REALTIME_VOICE_GREETING": False,
+    "MUSE_REALTIME_VOICE_CALL_HOOKS": False, "MUSE_REALTIME_VOICE_CALL_REGISTER": False,
+    "MUSE_REALTIME_VOICE_SAVED_CALL": False,
 }
+# Kconfig hides the two-press voice note option in a live-call build.
+expected.pop("MUSE_VOICE_NOTE_TOGGLE")
 changed = [key for key in expected if candidate.get(key) != expected[key]]
 # The pinned sync component introduces LittleFS settings even on this RAM-only board.
 changed.extend(key for key in candidate.keys() - expected.keys() if not key.startswith("LITTLEFS_"))
 if changed or candidate.get("GADGET_SDK_TOKEN") != "":
-    raise SystemExit(f"Unexpected deviation from the Mosaico avatar profile: {sorted(changed)}")
+    raise SystemExit(f"Unexpected deviation from the Mosaico voice profile: {sorted(changed)}")
 PYCONFIG
 riscv32-esp-elf-nm --defined-only "$out/pocket-apa.elf" > "$out/pocket-symbols.txt"
-for symbol in apa_muse_snapshot apa_home_hint pocket_ui_start pocket_avatar_start muse_avatar_start muse_avatar_select; do
+for symbol in apa_muse_snapshot apa_home_hint pocket_ui_start pocket_avatar_start muse_avatar_start muse_avatar_select muse_voice_call_start muse_voice_call_read_paced; do
     grep -Eq " T ${symbol}$" "$out/pocket-symbols.txt" || { echo "Missing product symbol: $symbol" >&2; exit 1; }
 done
 iris="$utils/ESP-Iris/components/esp_iris/tools/esp_iris.py"

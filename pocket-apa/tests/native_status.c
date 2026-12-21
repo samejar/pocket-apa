@@ -30,7 +30,7 @@ int main(void)
         apa_provider_snapshot_t snapshot = apa_muse_snapshot(apa_muse_read_status);
         assert(snapshot.abi_version == 1);
         assert(snapshot.availability == (uint32_t)cases[i].expected);
-        assert(snapshot.capabilities == (APA_VOICE_INPUT | APA_TEXT_REPLY));
+        assert(snapshot.capabilities == (APA_VOICE_INPUT | APA_TEXT_REPLY | APA_LIVE_VOICE_CALL));
         assert(reads == i + 1);
     }
     assert(apa_muse_snapshot(NULL).availability == APA_UNAVAILABLE);

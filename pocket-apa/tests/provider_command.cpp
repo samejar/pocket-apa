@@ -29,5 +29,6 @@ int main() {
     assert(cJSON_IsTrue(cJSON_GetObjectItem(payload, "voice_input")));
     assert(cJSON_IsTrue(cJSON_GetObjectItem(payload, "text_reply")));
     assert(cJSON_IsFalse(cJSON_GetObjectItem(payload, "audio_reply")));
+    assert(cJSON_IsTrue(cJSON_GetObjectItem(payload, "live_voice_call")));
     cJSON_Delete(received);
 }

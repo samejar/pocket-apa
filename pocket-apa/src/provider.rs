@@ -16,6 +16,8 @@ impl Capabilities {
     pub const VOICE_INPUT: u32 = 1;
     pub const TEXT_REPLY: u32 = 2;
     pub const AUDIO_REPLY: u32 = 4;
+    /// Two-way streaming audio on a call, separate from a voice note's reply.
+    pub const LIVE_VOICE_CALL: u32 = 8;
 
     pub const fn contains(self, flag: u32) -> bool {
         self.0 & flag == flag
@@ -32,7 +34,7 @@ impl Provider {
     pub const fn capabilities(self) -> Capabilities {
         let common = Capabilities::VOICE_INPUT | Capabilities::TEXT_REPLY;
         Capabilities(match self {
-            Self::Muse => common,
+            Self::Muse => common | Capabilities::LIVE_VOICE_CALL,
             Self::Mock => common | Capabilities::AUDIO_REPLY,
         })
     }

@@ -12,6 +12,8 @@
 #include "pocket_provider.h"
 #ifdef POCKET_DESKTOP
 #include <stdlib.h>
+#else
+#include "muse_voice_call.h"
 #endif
 
 static lv_obj_t *strip, *accent, *hint;
@@ -89,9 +91,14 @@ static const char *hint_text(uint32_t next)
 #ifdef POCKET_DESKTOP
         const char *live = getenv("POCKET_APA_LIVE_MOCK");
         if (live && strcmp(live, "1") == 0) return "Hold Space to talk";
-#else
-        return "Hold AI to talk";
+        const char *selected = getenv("POCKET_APA_SIM_PROVIDER");
+        if (selected && strcmp(selected, "mock") == 0) return hints[next].text;
 #endif
+        if (muse_settings_talk_mode() == MUSE_TALK_SCREEN) return "Hold screen to talk";
+#ifndef POCKET_DESKTOP
+        if (!muse_voice_call_ready()) return "Hold AI to talk";
+#endif
+        return "Tap AI to call";
     }
     return hints[next].text;
 }

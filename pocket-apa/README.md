@@ -33,7 +33,13 @@ rustup toolchain install 1.100.1 --profile minimal --target riscv32imafc-unknown
 tools/pocket-apa/build-candidate.sh
 ```
 
-The script builds the enclosing ESP-IDF project with the SDK’s avatar-sync overlay, checks the configuration, partition table and linked product symbols, then packages and inspects `build/phase1/firmware-my-muse/pocket-apa-system-update.irisfw`. The product exposes the read-only `pocket.provider_status` command through the existing Muse control session. It reports the provider, connection state, voice input and reply capabilities. Regular on-device push-to-talk still runs through Muse’s voice task. The Rust session and mock provider can exercise provider selection, cancellation, reconnection and interruption on the host. Mock provider selection is a desktop feature.
+The script builds the My Muse and live-call configuration, checks the partition table and linked audio functions, then packages and inspects `build/phase1/firmware-muse-voice/pocket-apa-system-update.irisfw`. The read-only `pocket.provider_status` command reports the provider and connection state. For Muse, `live_voice_call` is true. The existing `audio_reply` flag describes individual voice notes and remains false. The Rust session and mock provider exercise provider selection, cancellation, reconnection and interruption on the host.
+
+## Hear Muse speak
+
+Pair the board with Muse and connect it to Wi-Fi. With the screen awake, tap the physical **AI** button, wait for the call to connect, then speak. Muse streams its reply to the speaker. You can continue the conversation until you press **AI** again to hang up. The paired Muse service must allow gadget voice calls. Check **Settings → Sound** for the speaker and volume. If you selected screen-only input, enable the button under **Settings → Talk**.
+
+Hold **AI** and release to send a voice note with a captioned reply. Live calls use the SDK’s existing Wi-Fi voice connection and the streaming voice supplied by Muse. The SDK ends a call after 45 seconds of inactivity or 15 minutes total. [Muse call design](../docs/pocket-apa/decisions/0002-muse-spoken-replies.md)
 
 ## Your paired Muse character
 
@@ -43,14 +49,14 @@ Open **Settings → Avatar** to see sync status, use **Refresh now**, or switch 
 
 ## Measured firmware footprint
 
-| Measure | Verified Muse baseline | Pocket APA with My Muse | Change |
+| Measure | Verified Muse baseline | Pocket APA with My Muse and live calls | Change |
 |---|---:|---:|---:|
-| Application image | 3,109,024 B | 3,291,024 B | +182,000 B |
-| Internal DIRAM in linker map | 231,936 B | 233,896 B | +1,960 B |
-| External RAM in linker map | 2,985,804 B | 3,167,572 B | +181,768 B |
+| Application image | 3,109,024 B | 3,342,880 B | +233,856 B |
+| Internal DIRAM in linker map | 231,936 B | 215,120 B | −16,816 B |
+| External RAM in linker map | 2,985,804 B | 3,248,892 B | +263,088 B |
 
-The candidate fits the 6,291,456-byte application slot. These figures cover the linked product, including avatar sync and its decoder. Peak memory use while fetching a personal image and starting a voice turn needs an on-board measurement.
+The candidate fits the 6,291,456-byte application slot. The live-call configuration moves static audio and avatar buffers to PSRAM. Peak memory use while fetching a personal image and starting a call needs an on-board measurement.
 
 ## Board acceptance
 
-Start with the approved Phase 0 baseline and the recovery procedure for the board’s live Vibe contract. Once the baseline is known good and the owner approves the candidate, check the physical AI key and touch settings, touch targets, brightness and sleep, Wi-Fi outage and reconnection, caption legibility and pairing prompts. Check the provider status command with the paired agent. Record free internal heap, largest DMA block and voice-task stack high-water mark during a real turn. Confirm access to the retained Vibe Mode and known-good rollback bundle. Muse’s default voice response appears as captions. Audible replies need a TTS provider. [Architecture decision](../docs/pocket-apa/decisions/0001-rust-application-boundary.md) · [Muse TTS interface](../esp32/components/muse/muse_tts.h)
+Start with the approved Phase 0 baseline and the recovery procedure for the board’s live Vibe contract. Once the owner approves the candidate, pair and disconnect the phone. Tap AI and check that a spoken question receives an audible reply, the speaker setting controls playback and a second press ends the call. Hold AI for a captioned note, and try another call after a Wi-Fi outage. Check the personal avatar, touch settings, brightness, sleep and provider status. Record free internal heap, largest DMA block and voice-task stack high-water mark during a call. Confirm access to the retained Vibe Mode and known-good rollback bundle. [Architecture decision](../docs/pocket-apa/decisions/0001-rust-application-boundary.md)

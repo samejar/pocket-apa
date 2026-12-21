@@ -18,7 +18,7 @@ enum apa_hint {
 };
 uint32_t apa_home_hint(uint32_t mode, bool visible, bool connected, bool can_talk);
 enum apa_capability {
-    APA_VOICE_INPUT = 1, APA_TEXT_REPLY = 2, APA_AUDIO_REPLY = 4
+    APA_VOICE_INPUT = 1, APA_TEXT_REPLY = 2, APA_AUDIO_REPLY = 4, APA_LIVE_VOICE_CALL = 8
 };
 typedef struct {
     uint32_t abi_version;

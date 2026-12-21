@@ -36,10 +36,10 @@ def main():
     with tempfile.TemporaryDirectory() as name:
         directory = Path(name)
 
-        def render(scene, *, live=False, stock=False):
+        def render(scene, *, live=False, stock=False, provider="mock"):
             script, target = directory / "scenario.txt", directory / "image.ppm"
             script.write_text(scene)
-            run_env = {**env, "POCKET_APA_LIVE_MOCK": str(int(live))}
+            run_env = {**env, "POCKET_APA_LIVE_MOCK": str(int(live)), "POCKET_APA_SIM_PROVIDER": provider}
             if stock:
                 run_env["POCKET_APA_SIM_STOCK"] = "1"
             subprocess.run([binary, "--headless", "--scenario", script, "--run-ms", "250",
@@ -64,6 +64,14 @@ def main():
             assert not strip(image), setting
         reading = reply + "speaker=false\nadvance=1200\n"
         assert not strip(render(reading)), "full reading page"
+        muse_ready = render(ready, provider="muse")
+        mock_ready = pixels(scenes / "01-ready.ppm")
+        assert strip(muse_ready) and any(
+            color_at(muse_ready, x, y) != color_at(mock_ready, x, y)
+            for y in range(438, 461) for x in range(60, 210)
+        ), "Muse call hint differs from the mock hold hint"
+        call = ready + "call=true\nface=speaking\nadvance=1200\n"
+        assert not strip(render(call, provider="muse")), "live call owns its caption area"
 
         # The same function receives scripted mode changes and Space-key edges.
         press = ready + "face=listening\nadvance=1000\n"

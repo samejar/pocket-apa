@@ -1,0 +1,2 @@
+# The Mosaico AI button taps for a live Muse call and holds for a voice note.
+CONFIG_MUSE_REALTIME_VOICE=y
